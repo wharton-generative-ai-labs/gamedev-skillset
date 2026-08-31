@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameScout Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Top Navigation -->
+        <nav class="topnav">
+            <div class="topnav-left">
+                <div class="logo">
+                    <span class="logo-icon">GS</span>
+                    <span class="logo-text">GameScout <span class="logo-accent">Studio</span></span>
+                </div>
+            </div>
+            <div class="topnav-center">
+                <div class="phase-stepper">
+                    <button class="step" data-phase="design" onclick="goToPhase('design')">
+                        <span class="step-num">1</span>
+                        <span class="step-label">Design</span>
+                    </button>
+                    <div class="step-connector"></div>
+                    <button class="step" data-phase="preproduction" onclick="goToPhase('preproduction')">
+                        <span class="step-num">2</span>
+                        <span class="step-label">Preproduction</span>
+                    </button>
+                    <div class="step-connector"></div>
+                    <button class="step" data-phase="assets" onclick="goToPhase('assets')">
+                        <span class="step-num">3</span>
+                        <span class="step-label">Assets</span>
+                    </button>
+                    <div class="step-connector"></div>
+                    <button class="step" data-phase="export" onclick="goToPhase('export')">
+                        <span class="step-num">4</span>
+                        <span class="step-label">Export</span>
+                    </button>
+                </div>
+            </div>
+            <div class="topnav-right">
+                <button class="btn-ghost" onclick="resetAll()">New Project</button>
+            </div>
+        </nav>
+
+        <!-- Phase 1: Game Design -->
+        <section id="phase-design" class="phase active">
+            <div class="phase-hero">
+                <h1>Design Your Game</h1>
+                <p class="phase-subtitle">Answer a few questions to define your game's vision. Pick "Let AI Decide" on anything you're unsure about.</p>
+            </div>
+
+            <div class="design-grid">
+                <!-- Category 1: Game Concept -->
+                <div class="design-card" id="card-concept">
+                    <div class="card-header">
+                        <div class="card-icon">&#127918;</div>
+                        <h2>Game Concept</h2>
+                        <span class="card-status" id="status-concept">Not started</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label>Game Description</label>
+                            <textarea id="game-description" placeholder="Describe your game in a sentence or two..." rows="2"></textarea>
+                            <button class="btn-ai-decide" onclick="aiDecideField('description')">Let AI Decide</button>
+                        </div>
+                        <div class="form-group">
+                            <label>Genre</label>
+                            <div class="chip-select" id="genre-select">
+                                <button class="chip" data-value="Platformer">Platformer</button>
+                                <button class="chip" data-value="RPG">RPG</button>
+                                <button class="chip" data-value="Shooter">Shooter</button>
+                                <button class="chip" data-value="Puzzle">Puzzle</button>
+                                <button class="chip" data-value="Racing">Racing</button>
+                                <button class="chip" data-value="Strategy">Strategy</button>
+                                <button class="chip" data-value="Tower Defense">Tower Defense</button>
+                                <button class="chip" data-value="Roguelike">Roguelike</button>
+                                <button class="chip" data-value="Sandbox">Sandbox</button>
+                                <button class="chip" data-value="Simulation">Simulation</button>
+                            </div>
+                            <div class="custom-input-row">
+                                <input type="text" id="genre-custom" class="custom-chip-input" placeholder="Or type your own genre...">
+                                <button class="btn-add-custom" onclick="addCustomChip('genre-select', 'genre-custom')">Add</button>
+                            </div>
+                            <button class="btn-ai-decide" onclick="aiDecideField('genre')">Let AI Decide</button>
+                        </div>
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label>Dimensionality</label>
+                                <div class="radio-cards" id="dimension-select">
+                                    <button class="radio-card" data-value="2D">
+                                        <span class="rc-icon">&#9724;</span>
+                                        <span>2D</span>
+                                    </button>
+                                    <button class="radio-card" data-value="3D">
+                                        <span class="rc-icon">&#9726;</span>
+                                        <span>3D</span>
+                                    </button>
+                                    <button class="radio-card" data-value="2.5D">
+                                        <span class="rc-icon">&#9670;</span>
+                                        <span>2.5D</span>
+                                    </button>
+                                </div>
+                                <button class="btn-ai-decide" onclick="aiDecideField('dimension')">Let AI Decide</button>
+                            </div>
+                            <div class="form-group">
+                                <label>Camera</label>
+                                <div class="radio-cards" id="camera-select">
+                                    <button class="radio-card" data-value="Side-scrolling">Side</button>
+                                    <button class="radio-card" data-value="Top-down">Top</button>
+                                    <button class="radio-card" data-value="Third-person">3rd</button>
+                                    <button class="radio-card" data-value="First-person">1st</button>
+                                    <button class="radio-card" data-value="Isometric">Iso</button>
+                                </div>
+                                <button class="btn-ai-decide" onclick="aiDecideField('camera')">Let AI Decide</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Core Mechanics (2-3)</label>
+                            <input type="text" id="core-mechanics" placeholder="e.g. jumping/wall-sliding, crafting, card battles...">
+                            <button class="btn-ai-decide" onclick="aiDecideField('mechanics')">Let AI Decide</button>
+                        </div>
+                        <div class="form-group">
+                            <label>Win/Lose Condition</label>
+                            <select id="win-condition">
+                                <option value="">Choose...</option>
+                                <option value="Reach end of level">Reach end of level</option>
+                                <option value="Survive as long as possible">Survive as long as possible</option>
+                                <option value="Defeat final boss">Defeat final boss</option>
+                                <option value="Score-based">Score-based</option>
+                                <option value="Puzzle completion">Puzzle completion</option>
+                            </select>
+                            <button class="btn-ai-decide" onclick="aiDecideField('winCondition')">Let AI Decide</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category 2: Visual Style -->
+                <div class="design-card" id="card-visual">
+                    <div class="card-header">
+                        <div class="card-icon">&#127912;</div>
+                        <h2>Visual Style</h2>
+                        <span class="card-status" id="status-visual">Not started</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label>Art Style</label>
+                            <div class="style-grid" id="artstyle-select">
+                                <button class="style-card" data-value="pixel-art">
+                                    <div class="style-preview pixel-art-preview"></div>
+                                    <span>Pixel Art</span>
+                                </button>
+                                <button class="style-card" data-value="low-poly">
+                                    <div class="style-preview low-poly-preview"></div>
+                                    <span>Low-Poly</span>
+                                </button>
+                                <button class="style-card" data-value="stylized-3d">
+                                    <div class="style-preview stylized-preview"></div>
+                                    <span>Stylized</span>
+                                </button>
+                                <button class="style-card" data-value="realistic">
+                                    <div class="style-preview realistic-preview"></div>
+                                    <span>Realistic</span>
+                                </button>
+                                <button class="style-card" data-value="hand-drawn">
+                                    <div class="style-preview handdrawn-preview"></div>
+                                    <span>Hand-Drawn</span>
+                                </button>
+                                <button class="style-card" data-value="voxel">
+                                    <div class="style-preview voxel-preview"></div>
+                                    <span>Voxel</span>
+                                </button>
+                                <button class="style-card" data-value="minimalist">
+                                    <div class="style-preview minimalist-preview"></div>
+                                    <span>Minimalist</span>
+                                </button>
+                                <button class="style-card" data-value="anime">
+                                    <div class="style-preview anime-preview"></div>
+                                    <span>Anime</span>
+                                </button>
+                            </div>
+                            <div class="custom-input-row">
+                                <input type="text" id="artstyle-custom" class="custom-chip-input" placeholder="Or type your own art style...">
+                                <button class="btn-add-custom" onclick="addCustomStyle('artstyle-select', 'artstyle-custom')">Add</button>
+                            </div>
+                            <button class="btn-ai-decide" onclick="aiDecideField('artStyle')">Let AI Decide</button>
+                        </div>
+                        <div class="form-group">
+                            <label>Color Palette</label>
+                            <div class="palette-grid" id="palette-select">
+                                <button class="palette-chip" data-value="vibrant" style="--p1:#ff4757;--p2:#ffa502;--p3:#2ed573;--p4:#1e90ff">
+                                    <div class="palette-dots"><span></span><span></span><span></span><span></span></div>
+                                    Vibrant
+                                </button>
+                                <button class="palette-chip" data-value="dark" style="--p1:#2c3e50;--p2:#34495e;--p3:#7f8c8d;--p4:#1a1a2e">
+                                    <div class="palette-dots"><span></span><span></span><span></span><span></span></div>
+                                    Dark/Moody
+                                </button>
+                                <button class="palette-chip" data-value="pastel" style="--p1:#f8b4b4;--p2:#b4d4f8;--p3:#b4f8c7;--p4:#f8e4b4">
+                                    <div class="palette-dots"><span></span><span></span><span></span><span></span></div>
+                                    Pastel
+                                </button>
+                                <button class="palette-chip" data-value="neon" style="--p1:#ff00ff;--p2:#00ffff;--p3:#ff0080;--p4:#8000ff">
+                                    <div class="palette-dots"><span></span><span></span><span></span><span></span></div>
+                                    Neon
+                                </button>
+                                <button class="palette-chip" data-value="warm" style="--p1:#d35400;--p2:#e67e22;--p3:#f39c12;--p4:#c0392b">
+                                    <div class="palette-dots"><span></span><span></span><span></span><span></span></div>
+                                    Warm
+                                </button>
+                                <button class="palette-chip" data-value="cool" style="--p1:#2980b9;--p2:#3498db;--p3:#1abc9c;--p4:#16a085">
+                                    <div class="palette-dots"><span></span><span></span><span></span><span></span></div>
+                                    Cool
+                                </button>
+                            </div>
+                            <div class="custom-input-row">
+                                <input type="text" id="palette-custom" class="custom-chip-input" placeholder="Or describe your palette...">
+                                <button class="btn-add-custom" onclick="addCustomPalette('palette-select', 'palette-custom')">Add</button>
+                            </div>
+                            <button class="btn-ai-decide" onclick="aiDecideField('palette')">Let AI Decide</button>
+                        </div>
+                        <div class="form-group">
+                            <label>Aesthetic Keywords</label>
+                            <input type="text" id="aesthetic-keywords" placeholder="e.g. cozy, epic, whimsical, futuristic, medieval...">
+                            <button class="btn-ai-decide" onclick="aiDecideField('aestheticKeywords')">Let AI Decide</button>
+                        </div>
+                        <div class="form-group">
+                            <label>Reference Games</label>
+                            <input type="text" id="reference-games" placeholder="e.g. Zelda BOTW, Genshin Impact, Celeste...">
+                            <button class="btn-ai-decide" onclick="aiDecideField('referenceGames')">Let AI Decide</button>
+                        </div>
+                        <div class="form-group">
+                            <label>Styles to Avoid</label>
+                            <input type="text" id="avoid-styles" placeholder="e.g. horror, gore, ultra-realistic...">
+                            <button class="btn-ai-decide" onclick="aiDecideField('avoidStyles')">Let AI Decide</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category 3: Audio -->
+                <div class="design-card" id="card-audio">
+                    <div class="card-header">
+                        <div class="card-icon">&#127925;</div>
+                        <h2>Audio Style</h2>
+                        <span class="card-status" id="status-audio">Not started</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label>Music Genre</label>
+                            <div class="chip-select" id="music-genre-select">
+                                <button class="chip" data-value="Orchestral">Orchestral</button>
+                                <button class="chip" data-value="Chiptune">Chiptune</button>
+                                <button class="chip" data-value="Electronic">Electronic</button>
+                                <button class="chip" data-value="Ambient">Ambient</button>
+                                <button class="chip" data-value="Rock">Rock</button>
+                                <button class="chip" data-value="Jazz">Jazz</button>
+                                <button class="chip" data-value="Lo-fi">Lo-fi</button>
+                                <button class="chip" data-value="Acoustic">Acoustic</button>
+                                <button class="chip" data-value="Cinematic">Cinematic</button>
+                            </div>
+                            <div class="custom-input-row">
+                                <input type="text" id="music-genre-custom" class="custom-chip-input" placeholder="Or type your own genre...">
+                                <button class="btn-add-custom" onclick="addCustomChip('music-genre-select', 'music-genre-custom')">Add</button>
+                            </div>
+                            <button class="btn-ai-decide" onclick="aiDecideField('musicGenre')">Let AI Decide</button>
+                        </div>
+                        <div class="form-group">
+                            <label>Music Mood</label>
+                            <div class="chip-select" id="music-mood-select">
+                                <button class="chip" data-value="Epic">Epic</button>
+                                <button class="chip" data-value="Calm">Calm</button>
+                                <button class="chip" data-value="Tense">Tense</button>
+                                <button class="chip" data-value="Happy">Happy</button>
+                                <button class="chip" data-value="Mysterious">Mysterious</button>
+                                <button class="chip" data-value="Melancholic">Melancholic</button>
+                                <button class="chip" data-value="Energetic">Energetic</button>
+                            </div>
+                            <div class="custom-input-row">
+                                <input type="text" id="music-mood-custom" class="custom-chip-input" placeholder="Or type your own mood...">
+                                <button class="btn-add-custom" onclick="addCustomChip('music-mood-select', 'music-mood-custom')">Add</button>
+                            </div>
+                            <button class="btn-ai-decide" onclick="aiDecideField('musicMood')">Let AI Decide</button>
+                        </div>
+                        <div class="form-group">
+                            <label>Sound Effects Style</label>
+                            <div class="radio-cards" id="sfx-select">
+                                <button class="radio-card" data-value="Realistic">Realistic</button>
+                                <button class="radio-card" data-value="Retro">Retro/8-bit</button>
+                                <button class="radio-card" data-value="Cartoony">Cartoony</button>
+                                <button class="radio-card" data-value="Minimal">Minimal</button>
+                                <button class="radio-card" data-value="Crunchy">Crunchy</button>
+                            </div>
+                            <button class="btn-ai-decide" onclick="aiDecideField('sfxStyle')">Let AI Decide</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category 4: Technical -->
+                <div class="design-card" id="card-technical">
+                    <div class="card-header">
+                        <div class="card-icon">&#9881;</div>
+                        <h2>Technical</h2>
+                        <span class="card-status" id="status-technical">Not started</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label>Render Pipeline</label>
+                                <div class="radio-cards" id="pipeline-select">
+                                    <button class="radio-card selected" data-value="URP">
+                                        <span class="rc-badge">Recommended</span>
+                                        URP
+                                    </button>
+                                    <button class="radio-card" data-value="HDRP">HDRP</button>
+                                    <button class="radio-card" data-value="Built-in">Built-in</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Target Platform</label>
+                                <div class="radio-cards" id="platform-select">
+                                    <button class="radio-card selected" data-value="PC">PC</button>
+                                    <button class="radio-card" data-value="Mobile">Mobile</button>
+                                    <button class="radio-card" data-value="WebGL">WebGL</button>
+                                    <button class="radio-card" data-value="Console">Console</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label>Performance Target</label>
+                                <div class="radio-cards" id="perf-select">
+                                    <button class="radio-card" data-value="Low">
+                                        Low<br><small>&lt;5K tris</small>
+                                    </button>
+                                    <button class="radio-card selected" data-value="Medium">
+                                        Medium<br><small>5-15K tris</small>
+                                    </button>
+                                    <button class="radio-card" data-value="High">
+                                        High<br><small>15-50K tris</small>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Scope</label>
+                                <div class="radio-cards" id="scope-select">
+                                    <button class="radio-card" data-value="Minimal">
+                                        Minimal<br><small>1 scene</small>
+                                    </button>
+                                    <button class="radio-card selected" data-value="Small">
+                                        Small<br><small>2-3 scenes</small>
+                                    </button>
+                                    <button class="radio-card" data-value="Medium">
+                                        Medium<br><small>5+ scenes</small>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="commercial-use" checked>
+                                Require commercial-use licenses (CC0, CC-BY, MIT only)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="phase-actions">
+                <button class="btn-ai-all" onclick="letAIDecideAll()">Let AI Decide Everything</button>
+                <button class="btn-primary" onclick="finishDesign()">Continue to Preproduction</button>
+            </div>
+        </section>
+
+        <!-- Phase 2: Preproduction / GDD Summary -->
+        <section id="phase-preproduction" class="phase">
+            <div class="phase-hero">
+                <h1>Game Design Document</h1>
+                <p class="phase-subtitle">Here's your game vision. Review and confirm before we search for assets.</p>
+            </div>
+
+            <div class="gdd-container">
+                <div class="gdd-header" id="gdd-header"></div>
+                <div class="gdd-columns">
+                    <div class="gdd-section" id="gdd-concept"></div>
+                    <div class="gdd-section" id="gdd-visual"></div>
+                    <div class="gdd-section" id="gdd-audio"></div>
+                    <div class="gdd-section" id="gdd-technical"></div>
+                </div>
+                <div class="gdd-asset-requirements" id="gdd-assets"></div>
+            </div>
+
+            <div class="phase-actions">
+                <button class="btn-ghost" onclick="goToPhase('design')">Back to Design</button>
+                <button class="btn-primary" onclick="startAssetSearch()">Search for Assets</button>
+            </div>
+        </section>
+
+        <!-- Phase 3: Asset Discovery -->
+        <section id="phase-assets" class="phase">
+            <div class="phase-hero">
+                <h1>Asset Discovery</h1>
+                <p class="phase-subtitle">Searching across Sketchfab, Poly Haven, Kenney, Freesound, Incompetech, OpenGameArt, GitHub, and Unity Asset Store.</p>
+            </div>
+
+            <div class="asset-search-grid" id="asset-search-grid"></div>
+
+            <div class="phase-actions" id="asset-actions" style="display:none">
+                <button class="btn-ghost" onclick="goToPhase('preproduction')">Back to GDD</button>
+                <button class="btn-primary" onclick="goToPhase('export')">Export Project</button>
+            </div>
+        </section>
+
+        <!-- Phase 4: Export -->
+        <section id="phase-export" class="phase">
+            <div class="phase-hero">
+                <h1>Export to Claude Code</h1>
+                <p class="phase-subtitle">Copy this output into your Claude Code session to begin building.</p>
+            </div>
+
+            <div class="export-container">
+                <div class="export-tabs">
+                    <button class="export-tab active" onclick="switchExportTab('yaml')">gamescout.yaml</button>
+                    <button class="export-tab" onclick="switchExportTab('gdd')">GDD.md</button>
+                    <button class="export-tab" onclick="switchExportTab('assets')">ASSET_PLAN.md</button>
+                    <button class="export-tab" onclick="switchExportTab('prompt')">Claude Prompt</button>
+                </div>
+                <div class="export-content">
+                    <pre id="export-output"></pre>
+                    <button class="btn-copy" onclick="copyExport()">Copy to Clipboard</button>
+                </div>
+            </div>
+
+            <div class="phase-actions">
+                <button class="btn-ghost" onclick="goToPhase('assets')">Back to Assets</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

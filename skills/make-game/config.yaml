@@ -1,0 +1,171 @@
+# make-game configuration — read by the questionnaire agent + playtest-reviewer + simulated-player at runtime.
+# Override per project by editing this file or setting environment variables prefixed with MAKE_GAME_V2_.
+
+# ---- Interview-mode agent routing ----
+# ai-review (primary)  → playtest-reviewer reads video frames produced by video_prep.py
+# shadow               → playtest-reviewer (advisory) + human (drives changes)
+# pure-autonomous      → simulated-player (blind, no video) — rare stress-test mode
+agent_routing:
+  ai_review:       playtest-reviewer
+  shadow:          playtest-reviewer
+  pure_autonomous: simulated-player
+
+# ---- Video pre-processing (only used in ai-review + shadow modes) ----
+video_prep:
+  # Frame-sampling strategy. "adaptive" picks fps + max-frames from duration (see video_prep.py
+  # docstring). "uniform_1fps" matches Gemini's default. Any positive number = uniform fps.
+  frame_strategy: "adaptive"     # adaptive | uniform_1fps | 0.5 | 2.0 etc.
+
+  # Hard cap on frames per iteration regardless of strategy. Claude API allows 100/request at 200K
+  # context, 600 at 1M context. Keep ≤100 for the standard Opus 4.7 path.
+  max_frames_hard_cap: 100
+
+  # Frame resolution cap (longest edge in px). Lower = cheaper tokens, less visual detail. 1280 is
+  # the sweet spot per the gameplay-bug-VLM research; Opus 4.7 supports up to 2576 if needed.
+  frame_longest_edge_px: 1280
+
+  # Transcript backend preference. video_prep.py probes each in order; falls back gracefully if
+  # none installed. mlx_whisper for Apple Silicon; whisper (openai-whisper) for cross-platform.
+  transcript_backend_preference: ["whisper", "mlx_whisper"]
+  transcript_enabled: true
+
+  # Where pre-processed video output lives. Resolved relative to the project root (PLAN dir).
+  output_subdir: ".playtests/loop{loop}-iter{iter}"
+
+  # ---- Hybrid Gemini path ----
+  # When gemini_enabled is true, video_prep.py runs gemini_video_analyze.py first (native
+  # video understanding), then extracts only the ~5-10 key frames Gemini flagged. Falls
+  # back to the adaptive 30-100 frame ffmpeg path if the Gemini call fails for any reason.
+  #
+  # API key resolution (same order as AIConfig.cs on the Unity side — shared with the image-gen tool's
+  # existing setup; no duplicate env var needed):
+  #   1. GEMINI_API_KEY env var
+  #   2. ~/.gamescout/config.yaml → api_keys.gemini (add `api_keys.gemini` to that file)
+  # If neither is set, gemini_video_analyze.py exits 3 and video_prep falls back silently.
+  #
+  # Why: Gemini 2.5 ingests video + audio natively (~300 tok/sec), Claude needs frame
+  # extraction. The hybrid uses each model for what it's best at — Gemini indexes the
+  # tape, the Claude playtest-reviewer panel reasons over the indexed evidence in
+  # persona. Cost ~$0.16-0.50 per 6-min playtest (Gemini Flash to Pro).
+  gemini_enabled: true
+  gemini_model: "gemini-2.5-pro"      # or "gemini-2.5-flash" for ~5x cost reduction
+  gemini_key_frame_count: 10          # how many frames to extract at Gemini-flagged timestamps
+
+# ---- Directed Gemini analysis (per-persona perception layer) ----
+# When enabled, each panel persona runs a focused Gemini call via
+# ~/.claude/tools/gemini_directed_review.py BEFORE reading frames. The directive
+# comes from templates/gemini-directives.md, keyed by (persona, loop). Skipped
+# gracefully if no directive entry exists OR the cached file URI has expired.
+#
+# Architecture: gemini_video_analyze.py uploads once + does a baseline pass; the
+# Files API holds the upload ~48h. Each persona's directed call reuses that file_uri
+# (no re-upload, no re-cost on the video bytes). Per-persona directives are versioned
+# in gemini-directives.md (like texture-prompts.md — edit once, reuse many times).
+#
+# Cost impact per full panel sweep: +~$0.50 (10 personas × Flash) for ~2× richer
+# per-persona observations. Re-firing within 48h skips even the baseline upload.
+directed_gemini:
+  enabled: true
+  model: "gemini-2.5-flash"     # default; per-persona override possible in directives file
+  directives_path: "~/.claude/skills/make-game/templates/gemini-directives.md"
+  fallback_on_missing_directive: true   # if no (persona, loop) entry, skip step 1.6 silently
+  fallback_on_expired_uri: true         # if URI > 48h old, video_prep can re-upload; otherwise skip
+
+# ---- Autonomous mode safeguards (Loop 1 "Interview mode" != human-only) ----
+autonomous:
+  # Hard cap on iterations per loop. If the panel hasn't signed off by this count, the lead writes
+  # a "Autonomous Mode Stall — Loop N" block to PLAN and halts with non-zero exit.
+  max_iterations_per_loop: 8
+
+  # Cost cap per loop in USD. Each simulated-player invocation = 1 LLM call (image-reading at Loop 4
+  # is more expensive). Lead enforces by tracking spend per loop.
+  cost_cap_per_loop_usd: 5.0
+
+  # Cost cap for the whole project (across all loops).
+  cost_cap_per_project_usd: 30.0
+
+  # Signoff bias guard: if the panel says "Yes" N times consecutively with zero proposed changes,
+  # the next round MUST include 1-2 critical questions before signoff is accepted. Prevents
+  # rubber-stamping. 0 = disabled.
+  consecutive_yes_signoff_critical_threshold: 3
+
+  # Adversarial review passes at Loop 6 termination (ai-only mode). Each pass spawns adversarial-tester
+  # to find blocking bugs; failures route back to Loop 5 or Loop 6. After cap, ship as
+  # "AI-shipped, human-review-recommended."
+  loop6_adversarial_review_passes: 2
+
+# ---- Shadow mode logging ----
+shadow_mode:
+  # If true, the questionnaire agent appends a per-question divergence block to PLAN under
+  # "Autonomous Mode Log > Loop N > Shadow divergence". Use to calibrate the persona before
+  # trusting ai-only runs.
+  log_divergence: true
+
+  # Divergence threshold for trust-the-AI verdict. If per-question divergence stays under this
+  # over a 3-question rolling window, log "panel trust = high"; otherwise "panel trust = low".
+  trust_threshold_pct: 30
+
+# ---- Panel composition (per loop) ----
+# Reuses shared agents from ~/.claude/agents/. Lead spawns N agents per loop in parallel,
+# each parameterized with the panel-member persona below. game-designer-panel is a formal-
+# frameworks reviewer (MDA / Flow / Schell / Swink / Bartle / Kishōtenketsu); see
+# ~/.claude/agents/game-designer-panel.md. It is MANDATORY at L2/L3, OPTIONAL at L4-L6 via the
+# panel_options block below.
+panels:
+  loop_1_vision:
+    - creative-director
+    - systems-designer
+  loop_2_graybox:
+    - systems-designer
+    - player-advocate
+    - game-designer-panel        # mandatory at L2 — formal frameworks lens
+  loop_3_content:
+    - level-designer
+    - player-advocate
+    - game-designer-panel        # mandatory at L3 — incl. interest curve plot from Gemini events[]
+  loop_4_visuals:
+    - creative-director
+    - tech-artist
+    # game-designer-panel appended at runtime if panel_options.include_game_designer_loop4 = true
+  loop_5_juice:
+    - creative-director
+    - player-advocate
+    # game-designer-panel appended at runtime if panel_options.include_game_designer_loop5 = true
+  loop_6_handoff:
+    - broken-check
+    - adversarial-tester
+    # game-designer-panel appended at runtime if panel_options.include_game_designer_loop6 = true
+
+# ---- Panel options (toggle game-designer-panel at L4-L6) ----
+# Mandatory at L2 and L3 (above). Optional everywhere else — flip true to add the formal-frameworks
+# reviewer to that loop's panel. Adds ~$0.20-0.30 per loop iteration when on.
+panel_options:
+  include_game_designer_loop4: false   # MDA Aesthetics + Schell #9/#43 Holographic/Beauty
+  include_game_designer_loop5: false   # Game Feel/Swink + Schell #21/#33 Reward/Anticipation + Bushnell
+  include_game_designer_loop6: false   # Bushnell + Schell #20 Player + Bartle + NPS thinking
+
+# ---- Aggregation rules (for multi-persona panels) ----
+aggregation:
+  # Closed-form questions: majority vote. Ties broken by tie-breaker.
+  closed_form: "majority"
+  tie_breaker_per_loop:
+    loop_1_vision: creative-director
+    loop_2_graybox: systems-designer
+    loop_3_content: level-designer
+    loop_4_visuals: creative-director
+    loop_5_juice: creative-director
+    loop_6_handoff: broken-check
+
+  # Open-ended questions: concatenate with attribution.
+  open_ended: "concatenate_with_attribution"
+
+  # Signoff: requires unanimous "Yes." Any "No" or "Almost" keeps the loop open.
+  signoff_rule: "unanimous_yes"
+
+# ---- LLM model selection (per persona) ----
+# Personas with deep judgment needs use the strongest available; lightweight personas
+# (e.g., broken-check pass/fail) can use Haiku for cost.
+models:
+  default: claude-opus-4-7
+  broken_check: claude-haiku-4-5-20251001
+  adversarial_tester: claude-opus-4-7

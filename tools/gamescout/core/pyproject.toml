@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gamescout-core"
+version = "1.0.0"
+description = "Core library for GameScout - game asset discovery and evaluation"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "GameScout Team"}
+]
+keywords = ["game-development", "assets", "3d-models", "audio", "ai-evaluation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Games/Entertainment",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
+]
+dependencies = [
+    "pydantic>=2.0",
+    "httpx>=0.25",
+    "pyyaml>=6.0",
+    "openai>=1.0",
+    "aiofiles>=23.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "pytest-cov",
+]
+
+[project.urls]
+Homepage = "https://github.com/gamescout/gamescout-core"
+Documentation = "https://github.com/gamescout/gamescout-core#readme"
+Repository = "https://github.com/gamescout/gamescout-core.git"
+
+[tool.hatch.build.targets.wheel]
+packages = ["gamescout_core"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

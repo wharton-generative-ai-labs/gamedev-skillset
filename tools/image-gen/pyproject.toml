@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "image-gen-tool"
+version = "1.0.0"
+description = "AI image generation for game development with context-aware prompts (textures, character sprites, sprite sheets)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+keywords = ["game-development", "image-generation", "gemini", "ai-art", "textures", "sprites"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Games/Entertainment",
+    "Topic :: Multimedia :: Graphics",
+]
+dependencies = [
+    "google-genai>=1.0",
+    "openai>=1.40",
+    "click>=8.0",
+    "aiofiles>=23.0",
+    "Pillow>=10.0",
+    "pydantic>=2.0",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "pytest-cov",
+]
+
+[project.scripts]
+image-gen = "image_gen_tool.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["image_gen_tool"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
